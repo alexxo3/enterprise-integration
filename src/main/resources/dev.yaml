@@ -1,0 +1,9 @@
+secure:
+  key: changeit
+
+target:
+  rest:
+    host: api.mycompany.com
+    port: 443
+    protocol: HTTPS
+    basePath: /v1

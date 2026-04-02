@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <sub-flow name="prepare-json-response">
+        <set-variable variableName="outboundHeaders"
+                      value="#[(vars.outboundHeaders default {}) ++ {'Content-Type': 'application/json'}]"/>
+    </sub-flow>
+
+    <sub-flow name="build-standard-error-response">
+        <flow-ref name="prepare-json-response"/>
+        <ee:transform doc:name="Build Error Payload">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  message: vars.errorMessage default "Request failed",
+  detail: vars.errorDetail default (error.description default "Unexpected integration error"),
+  type: error.errorType.identifier default "UNKNOWN",
+  correlationId: correlationId
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </sub-flow>
+</mule>

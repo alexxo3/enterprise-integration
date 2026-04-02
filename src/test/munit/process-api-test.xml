@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+    <munit:config name="process-api-test-suite"/>
+
+    <munit:test name="get-customer-process-flow-success-test"
+                description="Normalizes the upstream response into the experience contract">
+        <munit:behavior>
+            <munit-tools:mock-when processor="flow-ref">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="name" whereValue="get-customer-system-flow"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return payload="#[{id: 'C-100', first_name: 'Jane', last_name: 'Doe', email_address: 'jane@example.com', status: 'active'}]"
+                                         mediaType="application/json"/>
+            </munit-tools:mock-when>
+        </munit:behavior>
+        <munit:execution>
+            <munit:set-event>
+                <munit:payload value="#[null]"/>
+                <munit:attributes value="#[{requestPath: '/api/customers/C-100'}]"/>
+                <munit:variables>
+                    <munit:variable key="customerId" value="#['C-100']"/>
+                </munit:variables>
+            </munit:set-event>
+            <flow-ref name="get-customer-process-flow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that expression="#[payload.customerId]" is="#[MunitTools::equalTo('C-100')]"/>
+            <munit-tools:assert-that expression="#[payload.fullName]" is="#[MunitTools::equalTo('Jane Doe')]"/>
+            <munit-tools:assert-that expression="#[payload.status]" is="#[MunitTools::equalTo('ACTIVE')]"/>
+            <munit-tools:assert-that expression="#[vars.httpStatus]" is="#[MunitTools::equalTo(200)]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="get-customer-process-flow-empty-name-test"
+                description="Returns a null full name when the upstream record has no name parts">
+        <munit:behavior>
+            <munit-tools:mock-when processor="flow-ref">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="name" whereValue="get-customer-system-flow"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return payload="#[{id: 'C-200', email_address: 'no-name@example.com', status: 'inactive'}]"
+                                         mediaType="application/json"/>
+            </munit-tools:mock-when>
+        </munit:behavior>
+        <munit:execution>
+            <munit:set-event>
+                <munit:payload value="#[null]"/>
+                <munit:attributes value="#[{requestPath: '/api/customers/C-200'}]"/>
+                <munit:variables>
+                    <munit:variable key="customerId" value="#['C-200']"/>
+                </munit:variables>
+            </munit:set-event>
+            <flow-ref name="get-customer-process-flow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that expression="#[payload.customerId]" is="#[MunitTools::equalTo('C-200')]"/>
+            <munit-tools:assert-that expression="#[payload.fullName]" is="#[MunitTools::nullValue()]"/>
+            <munit-tools:assert-that expression="#[payload.status]" is="#[MunitTools::equalTo('INACTIVE')]"/>
+        </munit:validation>
+    </munit:test>
+</mule>

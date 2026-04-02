@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+    <munit:config name="experience-api-test-suite"/>
+
+    <munit:test name="get-customer-experience-flow-success-test"
+                description="Returns the process API payload for a valid customer id">
+        <munit:behavior>
+            <munit-tools:mock-when processor="flow-ref">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute attributeName="name" whereValue="get-customer-process-flow"/>
+                </munit-tools:with-attributes>
+                <munit-tools:then-return payload="#[{customerId: 'C-100', fullName: 'Jane Doe', email: 'jane@example.com', status: 'ACTIVE', source: 'enterprise-integration'}]"
+                                         mediaType="application/json"/>
+            </munit-tools:mock-when>
+        </munit:behavior>
+        <munit:execution>
+            <munit:set-event>
+                <munit:payload value="#[null]"/>
+                <munit:attributes value="#[{uriParams: {id: 'C-100'}, requestPath: '/api/customers/C-100', method: 'GET'}]"/>
+            </munit:set-event>
+            <flow-ref name="get-customer-experience-flow"/>
+        </munit:execution>
+        <munit:validation>
+            <munit-tools:assert-that expression="#[payload.customerId]" is="#[MunitTools::equalTo('C-100')]"/>
+            <munit-tools:assert-that expression="#[vars.customerId]" is="#[MunitTools::equalTo('C-100')]"/>
+        </munit:validation>
+    </munit:test>
+
+    <munit:test name="get-customer-experience-flow-invalid-id-test"
+                description="Rejects customer ids that do not match the validation rules"
+                expectedErrorType="VALIDATION:*">
+        <munit:execution>
+            <munit:set-event>
+                <munit:payload value="#[null]"/>
+                <munit:attributes value="#[{uriParams: {id: 'bad id'}, requestPath: '/api/customers/bad%20id', method: 'GET'}]"/>
+            </munit:set-event>
+            <flow-ref name="get-customer-experience-flow"/>
+        </munit:execution>
+    </munit:test>
+</mule>

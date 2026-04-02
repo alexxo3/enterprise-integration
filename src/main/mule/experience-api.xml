@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+
+    <flow name="get-customer-experience-flow">
+        <http:listener config-ref="HTTP_Listener_config" path="/api/customers/{id}" allowedMethods="GET">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+
+        <set-variable variableName="customerId" value="#[attributes.uriParams.id]"/>
+        <validation:is-true expression="#[sizeOf((vars.customerId default '') as String) > 0]"
+                            message="customerId must not be blank"/>
+        <validation:matches-regex value="#[vars.customerId as String]"
+                                  regex="^[A-Za-z0-9-]+$"
+                                  message="customerId must be alphanumeric or hyphenated"/>
+
+        <flow-ref name="get-customer-process-flow"/>
+
+        <error-handler>
+            <on-error-propagate type="VALIDATION:*" logException="false">
+                <set-variable variableName="httpStatus" value="400"/>
+                <set-variable variableName="errorMessage" value="#['Invalid request']"/>
+                <set-variable variableName="errorDetail" value="#[error.description]"/>
+                <flow-ref name="build-standard-error-response"/>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+</mule>

@@ -1,0 +1,41 @@
+openapi: 3.0.1
+info:
+  title: Customer Experience API
+  version: 1.0.0
+paths:
+  /api/customers/{id}:
+    get:
+      summary: Fetch a customer by identifier
+      operationId: getCustomer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customerId:
+                    type: string
+                  fullName:
+                    type: string
+                    nullable: true
+                  email:
+                    type: string
+                    nullable: true
+                  status:
+                    type: string
+                  source:
+                    type: string
+        "400":
+          description: Invalid request
+        "502":
+          description: Upstream processing failure
+        "504":
+          description: Upstream timeout

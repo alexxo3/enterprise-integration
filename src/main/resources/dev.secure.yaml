@@ -1,0 +1,6 @@
+api:
+  key: "ENC(change-me)"
+
+tls:
+  truststore:
+    password: "ENC(change-me)"

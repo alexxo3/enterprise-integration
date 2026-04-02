@@ -1,0 +1,21 @@
+app:
+  name: enterprise-integration
+
+http:
+  host: 0.0.0.0
+  port: 8081
+
+target:
+  rest:
+    host: api.mycompany.com
+    port: 443
+    protocol: HTTPS
+    basePath: /v1
+
+soap:
+  wsdl: wsdl/customer.wsdl
+
+tls:
+  truststore:
+    path: truststore.jks
+    type: jks

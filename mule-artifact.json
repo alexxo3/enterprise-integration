@@ -1,0 +1,8 @@
+{
+  "minMuleVersion": "4.10.0",
+  "secureProperties": [
+    "secure.key",
+    "secure::api.key",
+    "secure::tls.truststore.password"
+  ]
+}

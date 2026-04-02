@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+        http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+
+    <configuration-properties file="application.yaml"/>
+    <configuration-properties file="dev.yaml"/>
+
+    <secure-properties:config name="Secure_Properties"
+                              file="dev.secure.yaml"
+                              key="${secure.key}"/>
+
+    <http:listener-config name="HTTP_Listener_config">
+        <http:listener-connection host="${http.host}" port="${http.port}"/>
+    </http:listener-config>
+
+    <tls:context name="Tls_Context">
+        <tls:trust-store path="${tls.truststore.path}"
+                         type="${tls.truststore.type}"
+                         password="${secure::tls.truststore.password}"/>
+    </tls:context>
+
+    <http:request-config name="Target_REST_Config">
+        <http:request-connection host="${target.rest.host}"
+                                 port="${target.rest.port}"
+                                 protocol="${target.rest.protocol}"
+                                 basePath="${target.rest.basePath}"
+                                 tlsContext="Tls_Context"/>
+    </http:request-config>
+</mule>
